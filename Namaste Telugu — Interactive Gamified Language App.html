@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Namaste Telugu — Interactive Telugu Learning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Telugu:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .telugu-font {
+      font-family: 'Noto Sans Telugu', sans-serif;
+    }
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 var(--shadow-color, #cbd5e1) !important;
+    }
+    .btn-green {
+      --shadow-color: #15803d;
+      box-shadow: 0 4px 0 0 #15803d;
+    }
+    .btn-amber {
+      --shadow-color: #b45309;
+      box-shadow: 0 4px 0 0 #b45309;
+    }
+    .btn-sky {
+      --shadow-color: #0369a1;
+      box-shadow: 0 4px 0 0 #0369a1;
+    }
+    .btn-rose {
+      --shadow-color: #be123c;
+      box-shadow: 0 4px 0 0 #be123c;
+    }
+    .btn-card {
+      --shadow-color: #cbd5e1;
+      box-shadow: 0 4px 0 0 #cbd5e1;
+    }
+    .btn-card-selected {
+      --shadow-color: #0284c7;
+      box-shadow: 0 4px 0 0 #0284c7;
+    }
+    .node-circle {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .node-circle:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 0 var(--node-shadow, #15803d) !important;
+    }
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatBounce 2.2s ease-in-out infinite;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- Top Navigation & Stats Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button onclick="switchView('path')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-extrabold text-xl telugu-font shadow-sm group-hover:scale-105 transition">
+          తె
+        </div>
+        <div>
+          <div class="font-black text-slate-800 tracking-tight text-base sm:text-lg leading-none">
+            Namaste<span class="text-emerald-600">Telugu</span>
+          </div>
+          <div class="text-[11px] font-semibold text-slate-400 mt-0.5 hidden sm:block">
+            CEFR-Aligned Telugu Roadmap • Score 1–120
+          </div>
+        </div>
+      </button>
+
+      <!-- Top Stats Bar -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- Telugu Fluency Score (1 to 120) -->
+        <button
+          onclick="openScoreModal()"
+          title="Your Telugu Fluency Score (1 to 120)"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-extrabold text-xs sm:text-sm transition"
+        >
+          <span class="px-1.5 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black">తె</span>
+          <span>Score <span id="fluencyScoreBadge">14</span><span class="text-indigo-400 font-bold">/120</span></span>
+        </button>
+
+        <!-- Phonetics Toggle -->
+        <button
+          id="translitToggleBtn"
+          onclick="toggleTransliteration()"
+          title="Toggle phonetic English helper text"
+          class="px-2.5 py-1.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition"
+        >
+          <span class="w-2 h-2 rounded-full bg-emerald-500" id="translitDot"></span>
+          <span class="hidden lg:inline">Phonetics:</span>
+          <span id="translitLabel">ON</span>
+        </button>
+
+        <!-- Streak -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 font-extrabold text-xs sm:text-sm" title="Daily Streak">
+          <span>🔥</span>
+          <span id="streakCount">4</span>
+        </div>
+
+        <!-- Gems -->
+        <button onclick="switchView('shop')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-600 font-extrabold text-xs sm:text-sm transition" title="Gems Balance">
+          <span>💎</span>
+          <span id="gemCount">340</span>
+        </button>
+
+        <!-- Hearts -->
+        <button onclick="showOutOfHeartsModal(true)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-extrabold text-xs sm:text-sm transition" title="Hearts">
+          <span>❤️</span>
+          <span id="heartCount">5</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav id="mainTabs" class="max-w-6xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto">
+      <button onclick="switchView('path')" id="tab-path" class="tab-btn px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-100 text-sky-700 border border-sky-200 whitespace-nowrap">
+        🗺️ Learn Roadmap
+      </button>
+      <button onclick="switchView('ai')" id="tab-ai" class="tab-btn px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        ✨ AI Tutor & Generator
+      </button>
+      <button onclick="switchView('script')" id="tab-script" class="tab-btn px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        🔤 Aksharamala
+      </button>
+      <button onclick="switchView('practice')" id="tab-practice" class="tab-btn px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        🎯 Practice Hub <span id="mistakePill" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
+      </button>
+      <button onclick="switchView('leagues')" id="tab-leagues" class="tab-btn px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        🏆 Leagues
+      </button>
+      <button onclick="switchView('shop')" id="tab-shop" class="tab-btn px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        💎 Gem Shop
+      </button>
+      <button onclick="switchView('culture')" id="tab-culture" class="tab-btn px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+        💡 Grammar Tips
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== VIEW 1: DUOLINGO ROADMAP + SIDEBAR WIDGETS ==================== -->
+    <section id="view-path" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left/Center Column: Fluency Scale 1-120 + Winding Roadmap -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Telugu Fluency Score Progression Bar (1 to 120) -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white font-black flex items-center justify-center text-sm shadow-xs" id="scoreCircle">
+                14
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-black text-slate-800 text-sm sm:text-base">Telugu Fluency Score</h2>
+                  <span id="cefrTag" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">A1 • Explorer</span>
+                </div>
+                <p id="scoreMilestoneDesc" class="text-xs text-slate-500 font-medium">
+                  Next milestone at Score 20: Order food & navigate Hyderabad confidently
+                </p>
+              </div>
+            </div>
+            <button onclick="openScoreModal()" class="text-xs font-extrabold text-indigo-600 hover:text-indigo-800 underline">
+              View 1–120 Scale
+            </button>
+          </div>
+
+          <!-- 1 to 120 Milestone Ruler -->
+          <div class="relative pt-1 pb-2">
+            <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200 p-0.5">
+              <div id="scoreProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-sky-500 to-indigo-600 rounded-full transition-all duration-500" style="width: 12%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] font-extrabold text-slate-400 mt-1.5 px-0.5">
+              <span class="text-emerald-600">1 • Start</span>
+              <span>30 • A1</span>
+              <span>60 • A2</span>
+              <span>90 • B1</span>
+              <span class="text-indigo-600">120 • Fluent 🏆</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Infinite Unit Creator Bar -->
+        <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-700 rounded-3xl p-5 text-white shadow-md space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-black uppercase tracking-wider">✨ Gemini AI Unlimited</span>
+              <span class="text-xs text-indigo-100 font-semibold hidden sm:inline">Never run out of Telugu lessons</span>
+            </div>
+            <span class="text-xl">🚀</span>
+          </div>
+          <h3 class="font-black text-lg leading-snug">Generate Any Custom Telugu Lesson Instantly</h3>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="roadmapAiTopicInput"
+              type="text"
+              placeholder="e.g., Hyderabadi Biryani, Doctor Visit, Movie Dialogues, Office Small Talk..."
+              class="flex-1 px-4 py-3 rounded-2xl bg-white text-slate-800 placeholder-slate-400 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+            />
+            <button
+              id="roadmapAiGenBtn"
+              onclick="generateAiLessonFromInput('roadmapAiTopicInput', 'roadmapAiGenBtn', true)"
+              class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs uppercase tracking-wider btn-3d btn-amber shrink-0"
+            >
+              ✨ Create & Play
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-0.5">
+            <button onclick="quickGenerateTopic('Ordering Hyderabadi Biryani & Chai')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">🍛 Biryani & Chai</button>
+            <button onclick="quickGenerateTopic('Bargaining at a Telugu Market')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">🛍️ Market Shopping</button>
+            <button onclick="quickGenerateTopic('Talking with Telugu Family & Elders')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">🏡 Family & Elders</button>
+            <button onclick="quickGenerateTopic('Tollywood Movies & Weekend Plans')" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold transition">🎬 Movies & Fun</button>
+          </div>
+        </div>
+
+        <!-- Winding Duolingo Stepping-Stone Roadmap -->
+        <div id="lessonPathContainer" class="space-y-8 pb-10">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Daily Quests, League Rank, Quick Practice -->
+      <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-28">
+        <!-- Active XP Boost Banner -->
+        <div id="xpBoostBanner" class="hidden bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-3xl p-4 shadow-md flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">⚡</span>
+            <div>
+              <div class="font-black text-sm">2X XP Boost Active!</div>
+              <div class="text-xs text-purple-100">Earn double XP on your next lesson</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-white/20 text-xs font-black">2X</span>
+        </div>
+
+        <!-- Daily Quests Card -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-slate-800 text-base">Daily Quests</h3>
+            <span class="text-xs font-extrabold text-amber-600">⏰ Resets Midnight</span>
+          </div>
+          <div id="dailyQuestsList" class="space-y-3.5"></div>
+        </div>
+
+        <!-- League Snapshot Card -->
+        <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🛡️</span>
+              <h3 class="font-black text-slate-800 text-base">Emerald League</h3>
+            </div>
+            <button onclick="switchView('leagues')" class="text-xs font-extrabold text-sky-600 hover:underline uppercase">
+              View League
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">
+            You're currently <strong class="text-emerald-600" id="sidebarRankText">#4</strong> in the promotion zone! Top 7 advance to Ruby League.
+          </p>
+          <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 flex items-center justify-between text-xs font-bold">
+            <span class="text-slate-600">Your Weekly XP</span>
+            <span class="text-amber-600 font-black text-sm"><span id="sidebarXpText">120</span> XP</span>
+          </div>
+        </div>
+
+        <!-- Quick Practice Card -->
+        <div class="bg-gradient-to-br from-sky-500 to-blue-600 rounded-3xl p-5 text-white shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold uppercase">Super Practice</span>
+            <span class="text-2xl">🎯</span>
+          </div>
+          <h3 class="font-black text-lg leading-snug">Personalized Mistake Review</h3>
+          <p class="text-xs text-sky-100">
+            Re-drill tricky Telugu words and earn +15 XP & +10 Gems without losing hearts.
+          </p>
+          <button onclick="switchView('practice')" class="w-full py-2.5 rounded-2xl bg-white text-sky-700 font-black text-xs uppercase tracking-wider shadow-xs hover:bg-sky-50 transition">
+            Open Practice Hub
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ==================== VIEW 1B: AI TUTOR, LESSON GENERATOR & TRANSLATOR ==================== -->
+    <section id="view-ai" class="hidden max-w-5xl mx-auto space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column: AI Lesson Generator & Deep Phrase Analyzer -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Custom AI Lesson Builder -->
+          <div class="bg-white rounded-3xl border-2 border-indigo-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl">🎓</div>
+              <div>
+                <h3 class="font-black text-slate-800 text-base">AI Infinite Lesson Studio</h3>
+                <p class="text-xs text-slate-500">Creates a full 4-question interactive lesson & adds it to your roadmap.</p>
+              </div>
+            </div>
+            <input
+              id="studioTopicInput"
+              type="text"
+              placeholder="Type any scenario (e.g., Airport, Cricket, Festival)..."
+              class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm font-semibold focus:outline-none focus:border-indigo-500"
+            />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="studioLevelSelect" class="px-3 py-2.5 rounded-2xl border-2 border-slate-200 text-xs font-bold text-slate-700 bg-slate-50">
+                <option value="Beginner (A1)">Level: A1 Beginner</option>
+                <option value="Conversational (A2)">Level: A2 Conversational</option>
+                <option value="Fluent (B1/B2)">Level: B1/B2 Fluent</option>
+              </select>
+              <button
+                id="studioGenBtn"
+                onclick="generateAiLessonFromInput('studioTopicInput', 'studioGenBtn', true)"
+                class="py-2.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-wider btn-3d btn-sky"
+              >
+                ✨ Start Lesson
+              </button>
+            </div>
+          </div>
+
+          <!-- Instant AI Phrase & Grammar X-Ray -->
+          <div class="bg-white rounded-3xl border-2 border-emerald-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">🔬</div>
+              <div>
+                <h3 class="font-black text-slate-800 text-base">AI Telugu Phrase X-Ray</h3>
+                <p class="text-xs text-slate-500">Translate & break down any English or Telugu sentence word-by-word.</p>
+              </div>
+            </div>
+            <textarea
+              id="xrayInput"
+              rows="2"
+              placeholder="Enter any sentence (e.g., 'Can you please pack two parcels?' or 'మీరు ఎక్కడికి వెళ్తున్నారు?')..."
+              class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-slate-200 text-sm font-semibold focus:outline-none focus:border-emerald-500"
+            ></textarea>
+            <button
+              id="xrayBtn"
+              onclick="analyzePhraseWithAi()"
+              class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs uppercase tracking-wider btn-3d btn-green"
+            >
+              🔍 Translate & Break Down
+            </button>
+            <div id="xrayResult" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live AI Telugu Conversation Tutor ("Guru") -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-slate-200 shadow-sm flex flex-col h-[560px] overflow-hidden">
+          <div class="p-4 border-b border-slate-200 bg-gradient-to-r from-sky-50 to-indigo-50 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center text-xl shadow-xs">
+                🤖
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-black text-slate-800 text-base">Telugu Guru AI</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black">LIVE</span>
+                </div>
+                <p class="text-xs text-slate-500">Practice conversations, ask grammar questions, or roleplay scenarios</p>
+              </div>
+            </div>
+            <select id="tutorModeSelect" onchange="resetTutorChat()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-700">
+              <option value="tutor">Mode: Bilingual Tutor</option>
+              <option value="cafe">Roleplay: Hyderabad Cafe</option>
+              <option value="auto">Roleplay: Auto Driver</option>
+              <option value="friend">Roleplay: Telugu Friend</option>
+            </select>
+          </div>
+
+          <!-- Chat Messages -->
+          <div id="aiChatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60">
+            <!-- Initial greeting populated via JS -->
+          </div>
+
+          <!-- Quick Prompts -->
+          <div class="px-4 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto">
+            <button onclick="sendQuickTutorPrompt('How do I introduce myself politely to an elder in Telugu?')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">
+              🙏 Introduce to elder
+            </button>
+            <button onclick="sendQuickTutorPrompt('Teach me 5 common daily Telugu verbs with examples')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">
+              ⚡ 5 Daily verbs
+            </button>
+            <button onclick="sendQuickTutorPrompt('Quiz me in Telugu! Ask me a question and wait for my reply.')" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-700 text-[11px] font-bold whitespace-nowrap transition">
+              🎲 Quiz me in Telugu
+            </button>
+          </div>
+
+          <!-- Chat Input -->
+          <div class="p-3.5 bg-white border-t border-slate-200 flex items-center gap-2">
+            <input
+              id="aiChatInput"
+              type="text"
+              onkeydown="if(event.key==='Enter') sendTutorMessage()"
+              placeholder="Write in English, Telugu, or Tanglish (e.g., 'Ela unnaru?')..."
+              class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 text-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400"
+            />
+            <button
+              id="aiChatSendBtn"
+              onclick="sendTutorMessage()"
+              class="px-5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs uppercase tracking-wider btn-3d btn-sky shrink-0"
+            >
+              Send
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: AKSHARAMALA SCRIPT LAB ==================== -->
+    <section id="view-script" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl font-black text-slate-800">Telugu Aksharamala (తెలుగు అక్షరమాల)</h2>
+            <p class="text-sm text-slate-500">Tap any vowel (Achulu) or consonant (Hallulu) to hear its sound and see how it's written.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="filterScript('vowels')" id="btn-vowels" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm">
+              Achulu (Vowels)
+            </button>
+            <button onclick="filterScript('consonants')" id="btn-consonants" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Hallulu (Consonants)
+            </button>
+          </div>
+        </div>
+        <div id="scriptGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2B: PRACTICE HUB ==================== -->
+    <section id="view-practice" class="hidden max-w-3xl mx-auto space-y-6">
+      <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-black text-slate-800">Practice Hub 🎯</h2>
+            <p class="text-sm text-slate-500">Strengthen weak words, review past mistakes, or practice without heart penalties.</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl font-black">
+            🧠
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl border-2 border-rose-200 bg-rose-50/50 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-rose-600">Mistake Bank</span>
+              <span id="mistakeCountBadge" class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black">0 Saved</span>
+            </div>
+            <h3 class="font-black text-slate-800 text-lg">Review Missed Phrases</h3>
+            <p class="text-xs text-slate-600">Every question you miss on the roadmap is saved here for targeted mastery.</p>
+            <button onclick="startPracticeSession('mistakes')" class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-xs uppercase tracking-wider btn-3d btn-rose">
+              Practice Mistakes (+15 XP)
+            </button>
+          </div>
+
+          <div class="p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/50 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase text-amber-600">Rapid Recall</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black">+20 XP</span>
+            </div>
+            <h3 class="font-black text-slate-800 text-lg">Mixed Vocabulary Mix</h3>
+            <p class="text-xs text-slate-600">A randomized refresher across all unlocked Telugu units and greetings.</p>
+            <button onclick="startPracticeSession('random')" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs uppercase tracking-wider btn-3d btn-amber">
+              Start Quick Refresher
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2C: LEAGUES LEADERBOARD ==================== -->
+    <section id="view-leagues" class="hidden max-w-2xl mx-auto space-y-5">
+      <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="text-center space-y-2">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-emerald-100 text-4xl">🛡️</div>
+          <h2 class="text-2xl font-black text-slate-800">Emerald League</h2>
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Top 7 advance to Ruby League • Ends Sunday</p>
+        </div>
+        <div id="leaderboardList" class="divide-y divide-slate-100 border-2 border-slate-100 rounded-2xl overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2D: GEM SHOP ==================== -->
+    <section id="view-shop" class="hidden max-w-2xl mx-auto space-y-5">
+      <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-2xl font-black text-slate-800">Gem Shop 💎</h2>
+            <p class="text-sm text-slate-500">Spend gems earned from roadmap treasure chests and daily quests.</p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sky-700 font-black text-base">
+            💎 <span id="shopGemCount">340</span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="p-4 rounded-2xl border-2 border-slate-200 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-rose-100 text-2xl flex items-center justify-center">❤️</div>
+              <div>
+                <h4 class="font-black text-slate-800">Full Heart Refill</h4>
+                <p class="text-xs text-slate-500">Restore your hearts to 5/5 immediately.</p>
+              </div>
+            </div>
+            <button onclick="buyShopItem('hearts', 100)" class="px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs uppercase btn-3d btn-sky shrink-0">
+              💎 100
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border-2 border-slate-200 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-purple-100 text-2xl flex items-center justify-center">⚡</div>
+              <div>
+                <h4 class="font-black text-slate-800">2X XP Multiplier</h4>
+                <p class="text-xs text-slate-500">Double all XP earned in your next completed lesson.</p>
+              </div>
+            </div>
+            <button onclick="buyShopItem('xpBoost', 80)" class="px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs uppercase btn-3d btn-sky shrink-0">
+              💎 80
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border-2 border-slate-200 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-100 text-2xl flex items-center justify-center">🧊</div>
+              <div>
+                <h4 class="font-black text-slate-800">Streak Freeze</h4>
+                <p class="text-xs text-slate-500">Protects your daily Telugu streak if you miss a day (<span id="freezeCountLabel">1</span> equipped).</p>
+              </div>
+            </div>
+            <button onclick="buyShopItem('freeze', 120)" class="px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-xs uppercase btn-3d btn-sky shrink-0">
+              💎 120
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: GRAMMAR & RESPECT CHEATSHEET ==================== -->
+    <section id="view-culture" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-xl font-black text-slate-800">Why NamasteTelugu is Smarter 💡</h2>
+          <p class="text-sm text-slate-500 mt-1">Telugu changes endings based on respect and gender—something generic drills miss.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700">1. The Golden "-andi" (-అండి) Rule</div>
+            <p class="text-sm text-slate-700">
+              Adding <strong class="telugu-font text-base">అండి (andi)</strong> to almost any word immediately makes it polite and respectful—perfect for elders, shopkeepers, and new acquaintances.
+            </p>
+            <div class="bg-white rounded-xl p-3 text-xs space-y-1 border border-amber-100">
+              <div><span class="font-bold text-slate-800">Avunu (అవును)</span> = Yes (casual)</div>
+              <div><span class="font-bold text-emerald-700">Avunandi (అవునండి)</span> = Yes, sir/ma'am (polite)</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700">2. You (Casual vs. Respectful)</div>
+            <p class="text-sm text-slate-700">
+              Never use <strong class="telugu-font">నువ్వు (Nuvvu)</strong> with strangers or elders! Always use <strong class="telugu-font">మీరు (Meeru)</strong>.
+            </p>
+            <div class="bg-white rounded-xl p-3 text-xs space-y-1 border border-sky-100">
+              <div><span class="font-bold text-slate-800">Nuvvu ela unnavu?</span> = How are you? (to a friend)</div>
+              <div><span class="font-bold text-sky-700">Meeru ela unnaru?</span> = How are you? (respectful / plural)</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">3. Subject + Object + Verb Order</div>
+            <p class="text-sm text-slate-700">
+              English says <em>"I drink water"</em> (S-V-O). Telugu puts the verb at the very end: <em>"I water drink"</em> (S-O-V).
+            </p>
+            <div class="bg-white rounded-xl p-3 text-xs space-y-1 border border-emerald-100">
+              <div><span class="font-bold text-emerald-800 telugu-font">నేను నీళ్లు తాగుతాను</span></div>
+              <div class="text-slate-600">Nenu (I) + neellu (water) + taagutaanu (drink)</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-purple-700">4. "Naaku" (To Me) for Feelings</div>
+            <p class="text-sm text-slate-700">
+              Instead of saying "I want" or "I like", Telugu says <em>"To me it is wanted / liked"</em> using <strong class="telugu-font">నాకు (Naaku)</strong>.
+            </p>
+            <div class="bg-white rounded-xl p-3 text-xs space-y-1 border border-purple-100">
+              <div><span class="font-bold text-purple-800 telugu-font">నాకు కాఫీ కావాలి</span> (Naaku coffee kaavaali)</div>
+              <div class="text-slate-600">Literally: "To me, coffee is wanted" = I want coffee.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ACTIVE LESSON ARENA ==================== -->
+    <section id="view-lesson" class="hidden max-w-2xl mx-auto">
+      <div class="flex items-center gap-3 mb-6">
+        <button onclick="exitLesson()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" title="Quit Lesson">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+          <div id="lessonProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-green-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <div id="comboBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 font-black text-xs animate-pop">
+          🔥 2x COMBO
+        </div>
+      </div>
+
+      <div id="questionContainer" class="bg-white rounded-3xl border-2 border-slate-200 p-5 sm:p-8 shadow-sm min-h-[340px] flex flex-col justify-between"></div>
+
+      <div id="feedbackDrawer" class="mt-5 rounded-3xl p-5 border-2 transition-all duration-200 bg-white border-slate-200">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div id="feedbackContent" class="flex-1 text-center sm:text-left">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Select or build your answer above</p>
+          </div>
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <button
+              id="hintBtn"
+              onclick="showGrammarHint()"
+              class="px-4 py-3.5 rounded-2xl font-extrabold text-sm border-2 border-slate-200 text-slate-600 hover:bg-slate-100 transition"
+            >
+              💡 Hint
+            </button>
+            <button
+              id="primaryActionBtn"
+              onclick="handlePrimaryAction()"
+              disabled
+              class="flex-1 sm:min-w-[170px] px-6 py-3.5 rounded-2xl font-black text-base uppercase tracking-wider text-white bg-slate-300 cursor-not-allowed transition"
+            >
+              Check
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: LESSON COMPLETE CELEBRATION ==================== -->
+    <section id="view-complete" class="hidden max-w-md mx-auto text-center py-8 space-y-6 animate-pop">
+      <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-5xl shadow-xl">
+        🏆
+      </div>
+      <div class="space-y-2">
+        <h2 class="text-3xl font-black text-slate-800">Adbutham! (అద్భుతం!)</h2>
+        <p class="text-slate-500 font-medium">Lesson complete! You're speaking real Telugu.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5">
+          <div class="text-xs font-extrabold text-amber-600 uppercase">XP Earned</div>
+          <div id="earnedXpText" class="text-2xl font-black text-amber-700 mt-1">+25</div>
+        </div>
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3.5">
+          <div class="text-xs font-extrabold text-indigo-600 uppercase">Fluency Score</div>
+          <div id="completeScoreText" class="text-2xl font-black text-indigo-700 mt-1">18 / 120</div>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
+          <div class="text-xs font-extrabold text-sky-600 uppercase">Gems Found</div>
+          <div id="completeGemsText" class="text-2xl font-black text-sky-700 mt-1">+15 💎</div>
+        </div>
+      </div>
+
+      <button onclick="switchView('path')" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base uppercase tracking-wider btn-3d btn-green">
+        Continue Roadmap
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Custom Modal -->
+  <div id="customModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-2 border-slate-200 shadow-2xl space-y-4 animate-pop max-h-[88vh] overflow-y-auto">
+      <div id="modalIcon" class="text-4xl text-center">💡</div>
+      <h3 id="modalTitle" class="text-xl font-black text-center text-slate-800">Grammar Tip</h3>
+      <div id="modalBody" class="text-sm text-slate-600 text-center leading-relaxed"></div>
+      <div id="modalActions" class="pt-2 flex flex-col gap-2">
+        <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm uppercase tracking-wider btn-3d btn-sky">
+          Got It!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== COURSE ROADMAP DATA (1 TO 120 SCORE SCALE) ====================
+    const ROADMAP_UNITS = [
+      {
+        unitId: 'u1',
+        unitNumber: 1,
+        title: 'Warm Greetings & Respect',
+        subtitle: 'A1 Foundation • Score 1 – 30',
+        bannerColor: 'from-emerald-500 to-teal-600',
+        shadowColor: '#0f766e',
+        guidebook: `
+          <div class="text-left space-y-3">
+            <p class="text-xs font-bold text-emerald-700 uppercase">Unit 1 Key Phrases</p>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+              <div><strong class="telugu-font text-base text-slate-900">నమస్కారం</strong> (Namaskāram) — Hello / Respectful greeting</div>
+              <div><strong class="telugu-font text-base text-slate-900">మీరు ఎలా ఉన్నారు?</strong> (Meeru elā unnāru?) — How are you?</div>
+              <div><strong class="telugu-font text-base text-slate-900">ధన్యవాదాలు</strong> (Dhanyavādālu) — Thank you</div>
+            </div>
+          </div>
+        `,
+        nodes: [
+          {
+            kind: 'lesson',
+            id: 'l1',
+            title: 'First Hellos',
+            icon: '🙏',
+            offset: 0,
+            scorePointer: 14,
+            xpReward: 20,
+            questions: [
+              {
+                type: 'choice',
+                prompt: 'How do you say a respectful "Hello" in Telugu?',
+                audioText: 'నమస్కారం',
+                phoneticSpeak: 'Namaskaram',
+                correctId: 'a',
+                hint: 'Starts with "Nam..." and is used with folded hands.',
+                explanation: '"Namaskāram" (నమస్కారం) is the universal respectful greeting in Telugu.',
+                options: [
+                  { id: 'a', telugu: 'నమస్కారం', main: 'Namaskāram', sub: 'Hello / Greetings' },
+                  { id: 'b', telugu: 'ధన్యవాదాలు', main: 'Dhanyavādālu', sub: 'Thank you' },
+                  { id: 'c', telugu: 'మంచిది', main: 'Manchidi', sub: 'Good / Okay' },
+                  { id: 'd', telugu: 'క్షమించండి', main: 'Kshaminchandi', sub: 'Excuse me / Sorry' }
+                ]
+              },
+              {
+                type: 'build',
+                prompt: 'Build the sentence in Telugu:',
+                englishSentence: 'How are you? (Respectful)',
+                audioText: 'మీరు ఎలా ఉన్నారు',
+                phoneticSpeak: 'Meeru ela unnaru',
+                correctSequence: ['w1', 'w2', 'w3'],
+                hint: 'Use "Meeru" (respectful you) + "elā" (how) + "unnāru" (are).',
+                explanation: '"Meeru elā unnāru?" (మీరు ఎలా ఉన్నారు?) is the polite way to ask how someone is doing.',
+                wordBank: [
+                  { id: 'w2', telugu: 'ఎలా', translit: 'elā' },
+                  { id: 'w3', telugu: 'ఉన్నారు?', translit: 'unnāru?' },
+                  { id: 'w1', telugu: 'మీరు', translit: 'Meeru' },
+                  { id: 'w4', telugu: 'నేను', translit: 'Nenu' }
+                ]
+              },
+              {
+                type: 'match',
+                prompt: 'Match each Telugu phrase with its meaning',
+                explanation: 'Great job matching core Telugu polite expressions!',
+                pairs: [
+                  { id: 'p1', telugu: 'అవునండి', translit: 'Avunandi', english: 'Yes (Polite)' },
+                  { id: 'p2', telugu: 'లేదండి', translit: 'Lēdandi', english: 'No (Polite)' },
+                  { id: 'p3', telugu: 'బాగున్నాను', translit: 'Bāgunnānu', english: 'I am fine' },
+                  { id: 'p4', telugu: 'ధన్యవాదాలు', translit: 'Dhanyavādālu', english: 'Thank you' }
+                ]
+              }
+            ]
+          },
+          {
+            kind: 'lesson',
+            id: 'l2',
+            title: 'Introducing Yourself',
+            icon: '👋',
+            offset: -44,
+            scorePointer: 22,
+            xpReward: 25,
+            questions: [
+              {
+                type: 'choice',
+                prompt: 'Which word means "My name" in Telugu?',
+                audioText: 'నా పేరు',
+                phoneticSpeak: 'Naa peru',
+                correctId: 'b',
+                hint: '"Nā" means "my", and "pēru" means "name".',
+                explanation: '"Nā pēru..." (నా పేరు...) means "My name is...".',
+                options: [
+                  { id: 'a', telugu: 'మీ పేరు', main: 'Mee pēru', sub: 'Your name' },
+                  { id: 'b', telugu: 'నా పేరు', main: 'Nā pēru', sub: 'My name' },
+                  { id: 'c', telugu: 'నా ఇల్లు', main: 'Nā illu', sub: 'My house' },
+                  { id: 'd', telugu: 'నా ఊరు', main: 'Nā ooru', sub: 'My hometown' }
+                ]
+              },
+              {
+                type: 'build',
+                prompt: 'Translate into Telugu:',
+                englishSentence: 'My name is Ravi.',
+                audioText: 'నా పేరు రవి',
+                phoneticSpeak: 'Naa peru Ravi',
+                correctSequence: ['w1', 'w2', 'w3'],
+                hint: 'Telugu does not need a separate word for "is" here: My + name + Ravi.',
+                explanation: 'In Telugu, "Nā pēru Ravi" (నా పేరు రవి) directly translates to "My name is Ravi."',
+                wordBank: [
+                  { id: 'w3', telugu: 'రవి.', translit: 'Ravi.' },
+                  { id: 'w1', telugu: 'నా', translit: 'Nā' },
+                  { id: 'w4', telugu: 'మీరు', translit: 'Meeru' },
+                  { id: 'w2', telugu: 'పేరు', translit: 'pēru' }
+                ]
+              }
+            ]
+          },
+          {
+            kind: 'chest',
+            id: 'chest1',
+            gems: 50,
+            offset: 0,
+            scorePointer: 25
+          },
+          {
+            kind: 'lesson',
+            id: 'l3',
+            title: 'Polite "-andi" Suffix',
+            icon: '✨',
+            offset: 44,
+            scorePointer: 30,
+            xpReward: 25,
+            questions: [
+              {
+                type: 'choice',
+                prompt: 'How do you politely say "Excuse me / Sorry" in Telugu?',
+                audioText: 'క్షమించండి',
+                phoneticSpeak: 'Kshaminchandi',
+                correctId: 'c',
+                hint: 'Ends with the polite "-andi" suffix.',
+                explanation: '"Kshaminchandi" (క్షమించండి) means "Excuse me" or "Please forgive me".',
+                options: [
+                  { id: 'a', telugu: 'రండి', main: 'Randi', sub: 'Please come' },
+                  { id: 'b', telugu: 'కూర్చోండి', main: 'Koorchōndi', sub: 'Please sit' },
+                  { id: 'c', telugu: 'క్షమించండి', main: 'Kshaminchandi', sub: 'Excuse me / Sorry' },
+                  { id: 'd', telugu: 'తినండి', main: 'Tinandī', sub: 'Please eat' }
+                ]
+              },
+              {
+                type: 'match',
+                prompt: 'Match these respectful "-andi" invitations',
+                explanation: 'Adding "-andi" turns verbs into polite invitations!',
+                pairs: [
+                  { id: 'm1', telugu: 'రండి', translit: 'Randi', english: 'Please come' },
+                  { id: 'm2', telugu: 'కూర్చోండి', translit: 'Koorchōndi', english: 'Please sit' },
+                  { id: 'm3', telugu: 'చెప్పండి', translit: 'Cheppandi', english: 'Please tell me' },
+                  { id: 'm4', telugu: 'తినండి', translit: 'Tinandi', english: 'Please eat' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        unitId: 'u2',
+        unitNumber: 2,
+        title: 'Chai, Tiffins & City Travel',
+        subtitle: 'A2 Conversationalist • Score 31 – 70',
+        bannerColor: 'from-sky-500 to-indigo-600',
+        shadowColor: '#3730a3',
+        guidebook: `
+          <div class="text-left space-y-3">
+            <p class="text-xs font-bold text-sky-700 uppercase">Unit 2 Key Phrases</p>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+              <div><strong class="telugu-font text-base text-slate-900">నాకు కాఫీ కావాలి</strong> (Nāku coffee kāvāli) — I want coffee</div>
+              <div><strong class="telugu-font text-base text-slate-900">ఎంత అయింది?</strong> (Enta ayindi?) — How much did it cost?</div>
+              <div><strong class="telugu-font text-base text-slate-900">చాలా రుచిగా ఉంది</strong> (Chālā ruchigā undi) — It is very tasty!</div>
+            </div>
+          </div>
+        `,
+        nodes: [
+          {
+            kind: 'lesson',
+            id: 'l4',
+            title: 'Ordering Chai & Tiffins',
+            icon: '☕',
+            offset: 0,
+            scorePointer: 45,
+            xpReward: 30,
+            questions: [
+              {
+                type: 'build',
+                prompt: 'Order a drink politely in Telugu:',
+                englishSentence: 'I want water.',
+                audioText: 'నాకు నీళ్లు కావాలి',
+                phoneticSpeak: 'Naaku neellu kaavaali',
+                correctSequence: ['w1', 'w2', 'w3'],
+                hint: 'Literally: "To me (Nāku) + water (neellu) + is wanted (kāvāli)".',
+                explanation: '"Nāku neellu kāvāli" (నాకు నీళ్లు కావాలి) is how you ask for water.',
+                wordBank: [
+                  { id: 'w2', telugu: 'నీళ్లు', translit: 'neellu' },
+                  { id: 'w3', telugu: 'కావాలి.', translit: 'kāvāli.' },
+                  { id: 'w1', telugu: 'నాకు', translit: 'Nāku' },
+                  { id: 'w4', telugu: 'వద్దు', translit: 'vaddu' }
+                ]
+              },
+              {
+                type: 'choice',
+                prompt: 'How do you praise delicious Hyderabadi food?',
+                audioText: 'చాలా రుచిగా ఉంది',
+                phoneticSpeak: 'Chaalaa ruchigaa undi',
+                correctId: 'a',
+                hint: '"Chālā" = very, "ruchigā" = tasty.',
+                explanation: '"Chālā ruchigā undi" (చాలా రుచిగా ఉంది) means "It is very delicious!"',
+                options: [
+                  { id: 'a', telugu: 'చాలా రుచిగా ఉంది', main: 'Chālā ruchigā undi', sub: 'It is very delicious' },
+                  { id: 'b', telugu: 'చాలా వేడిగా ఉంది', main: 'Chālā vēdigā undi', sub: 'It is very hot' },
+                  { id: 'c', telugu: 'బిల్లు ఇవ్వండి', main: 'Billu ivvandi', sub: 'Please give the bill' },
+                  { id: 'd', telugu: 'ఎంత అయింది?', main: 'Enta ayindi?', sub: 'How much is it?' }
+                ]
+              }
+            ]
+          },
+          {
+            kind: 'chest',
+            id: 'chest2',
+            gems: 80,
+            offset: -44,
+            scorePointer: 55
+          },
+          {
+            kind: 'lesson',
+            id: 'l5',
+            title: 'Auto-Rickshaw & Directions',
+            icon: '🛺',
+            offset: 44,
+            scorePointer: 70,
+            xpReward: 35,
+            questions: [
+              {
+                type: 'match',
+                prompt: 'Match essential travel words',
+                explanation: 'You are ready to navigate Hyderabad & Vijayawada!',
+                pairs: [
+                  { id: 't1', telugu: 'ఎడమ', translit: 'Edama', english: 'Left' },
+                  { id: 't2', telugu: 'కుడి', translit: 'Kudi', english: 'Right' },
+                  { id: 't3', telugu: 'ఇక్కడ ఆపండి', translit: 'Ikkada āpandi', english: 'Stop here please' },
+                  { id: 't4', telugu: 'ఎంత దూరం?', translit: 'Enta dooram?', english: 'How far?' }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        unitId: 'u3',
+        unitNumber: 3,
+        title: 'Storytelling & Fluency Mastery',
+        subtitle: 'B1/B2 Course Completion • Score 71 – 120',
+        bannerColor: 'from-amber-500 to-orange-600',
+        shadowColor: '#c2410c',
+        guidebook: `
+          <div class="text-left space-y-3">
+            <p class="text-xs font-bold text-amber-700 uppercase">Unit 3 Mastery Goals</p>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+              <div><strong class="telugu-font text-base text-slate-900">నేను తెలుగు మాట్లాడగలను</strong> (Nēnu Telugu mātlādagalanu) — I can speak Telugu!</div>
+              <div><strong class="telugu-font text-base text-slate-900">రేపు కలుద్దాం</strong> (Rēpu kaluddām) — Let's meet tomorrow</div>
+            </div>
+          </div>
+        `,
+        nodes: [
+          {
+            kind: 'lesson',
+            id: 'l6',
+            title: 'Speaking Confidently',
+            icon: '🗣️',
+            offset: 0,
+            scorePointer: 95,
+            xpReward: 40,
+            questions: [
+              {
+                type: 'build',
+                prompt: 'Express your Telugu ability:',
+                englishSentence: 'I speak Telugu.',
+                audioText: 'నేను తెలుగు మాట్లాడతాను',
+                phoneticSpeak: 'Nenu Telugu maatlaadataanu',
+                correctSequence: ['w1', 'w2', 'w3'],
+                hint: 'Subject (Nēnu) + Object (Telugu) + Verb (mātlādatānu).',
+                explanation: '"Nēnu Telugu mātlādatānu" (నేను తెలుగు మాట్లాడతాను) means "I speak Telugu."',
+                wordBank: [
+                  { id: 'w3', telugu: 'మాట్లాడతాను.', translit: 'mātlādatānu.' },
+                  { id: 'w1', telugu: 'నేను', translit: 'Nēnu' },
+                  { id: 'w2', telugu: 'తెలుగు', translit: 'Telugu' }
+                ]
+              }
+            ]
+          },
+          {
+            kind: 'chest',
+            id: 'chest3',
+            gems: 150,
+            offset: -40,
+            scorePointer: 105
+          },
+          {
+            kind: 'lesson',
+            id: 'l7',
+            title: 'Course Graduation Trophy',
+            icon: '🏆',
+            offset: 0,
+            scorePointer: 120,
+            xpReward: 60,
+            questions: [
+              {
+                type: 'choice',
+                prompt: 'How do you say "See you tomorrow" to friends or colleagues?',
+                audioText: 'రేపు కలుద్దాం',
+                phoneticSpeak: 'Repu kaluddaam',
+                correctId: 'a',
+                hint: '"Rēpu" means tomorrow, "kaluddām" means let us meet.',
+                explanation: '"Rēpu kaluddām" (రేపు కలుద్దాం) literally means "Let us meet tomorrow!"',
+                options: [
+                  { id: 'a', telugu: 'రేపు కలుద్దాం', main: 'Rēpu kaluddām', sub: 'See you tomorrow' },
+                  { id: 'b', telugu: 'నిన్న కలిశాం', main: 'Ninna kalishām', sub: 'We met yesterday' },
+                  { id: 'c', telugu: 'ఇప్పుడే వచ్చాను', main: 'Ippudē vacchānu', sub: 'I just arrived' },
+                  { id: 'd', telugu: 'శుభ రాత్రి', main: 'Shubha rātri', sub: 'Good night' }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const SCRIPT_DATA = {
+      vowels: [
+        { char: 'అ', translit: 'a', example: 'అమ్మ (Amma • Mother)' },
+        { char: 'ఆ', translit: 'ā', example: 'ఆవు (Āvu • Cow)' },
+        { char: 'ఇ', translit: 'i', example: 'ఇల్లు (Illu • House)' },
+        { char: 'ఈ', translit: 'ee', example: 'ఈగ (Eega • Fly)' },
+        { char: 'ఉ', translit: 'u', example: 'ఉడుత (Uduta • Squirrel)' },
+        { char: 'ఊ', translit: 'oo', example: 'ఊరు (Ooru • Town)' },
+        { char: 'ఎ', translit: 'e', example: 'ఎలుక (Eluka • Mouse)' },
+        { char: 'ఏ', translit: 'ē', example: 'ఏనుగు (Ēnugu • Elephant)' },
+        { char: 'ఐ', translit: 'ai', example: 'ఐదు (Aidu • Five)' },
+        { char: 'ఒ', translit: 'o', example: 'ఒంటె (Onte • Camel)' },
+        { char: 'ఓ', translit: 'ō', example: 'ఓడ (Ōda • Ship)' },
+        { char: 'ఔ', translit: 'au', example: 'ఔషధం (Aushadham • Medicine)' }
+      ],
+      consonants: [
+        { char: 'క', translit: 'ka', example: 'కలం (Kalam • Pen)' },
+        { char: 'ఖ', translit: 'kha', example: 'ఖడ్గం (Khadgam • Sword)' },
+        { char: 'గ', translit: 'ga', example: 'గడియారం (Gadiyāram • Clock)' },
+        { char: 'చ', translit: 'cha', example: 'చందమామ (Chandamāma • Moon)' },
+        { char: 'జ', translit: 'ja', example: 'జెండా (Jendā • Flag)' },
+        { char: 'ట', translit: 'ta', example: 'టమాటా (Tamātā • Tomato)' },
+        { char: 'త', translit: 'tha', example: 'తెలుగు (Telugu)' },
+        { char: 'ద', translit: 'da', example: 'దారి (Dāri • Path)' },
+        { char: 'న', translit: 'na', example: 'నమస్కారం (Namaskāram)' },
+        { char: 'ప', translit: 'pa', example: 'పండు (Pandu • Fruit)' },
+        { char: 'మ', translit: 'ma', example: 'మంచిది (Manchidi • Good)' },
+        { char: 'ర', translit: 'ra', example: 'రవి (Ravi • Sun)' }
+      ]
+    };
+
+    const LEAGUE_PLAYERS = [
+      { name: 'Ananya R.', avatar: '🪷', xp: 410, isUser: false },
+      { name: 'Karthik V.', avatar: '🐯', xp: 345, isUser: false },
+      { name: 'Meghana S.', avatar: '🦚', xp: 260, isUser: false },
+      { name: 'You', avatar: '🌟', xp: 120, isUser: true },
+      { name: 'Siddharth K.', avatar: '🥭', xp: 95, isUser: false },
+      { name: 'Divya N.', avatar: '🐘', xp: 70, isUser: false },
+      { name: 'Pranav M.', avatar: '🪁', xp: 45, isUser: false }
+    ];
+
+    // ==================== IN-MEMORY STATE ====================
+    let state = {
+      playerName: 'You',
+      xp: 120,
+      dailyXp: 20,
+      fluencyScore: 14,
+      streak: 4,
+      gems: 340,
+      hearts: 5,
+      streakFreezes: 1,
+      xpBoostActive: false,
+      showTranslit: true,
+      scriptTab: 'vowels',
+      completedLessons: [],
+      openedChests: [],
+      lessonsCompletedToday: 0,
+      missedQuestions: [],
+      activeLesson: null,
+      isPracticeMode: false,
+      qIndex: 0,
+      combo: 0,
+      mistakesInLesson: 0,
+      selectedOptionId: null,
+      builtWordIds: [],
+      matchedPairIds: [],
+      selectedMatchLeft: null,
+      selectedMatchRight: null,
+      questionChecked: false,
+      lastCheckCorrect: false
+    };
+
+    // ==================== AUDIO & SPEECH HELPERS ====================
+    let synth = null;
+    function initAudio() {
+      try {
+        if (!synth && typeof Tone !== 'undefined') {
+          synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          synth.volume.value = -8;
+        }
+      } catch (e) {
+        // Ignore audio context autoplay restrictions
+      }
+    }
+
+    function playSoundEffect(type) {
+      try {
+        initAudio();
+        if (!synth) return;
+        if (Tone.context && Tone.context.state !== 'running') {
+          Tone.start();
+        }
+        const now = Tone.now();
+        if (type === 'tap') {
+          synth.triggerAttackRelease('C5', '32n', now);
+        } else if (type === 'correct') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease(['E3', 'Bb2'], '8n', now);
+        } else if (type === 'complete') {
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.1);
+          synth.triggerAttackRelease('G5', '16n', now + 0.2);
+          synth.triggerAttackRelease('C6', '8n', now + 0.3);
+        }
+      } catch (e) {
+        // Ignore sound errors silently
+      }
+    }
+
+    function speakTelugu(teluguText, phoneticFallback) {
+      playSoundEffect('tap');
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const voices = window.speechSynthesis.getVoices();
+          const teVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('te'));
+          const utter = new SpeechSynthesisUtterance(teVoice ? teluguText : (phoneticFallback || teluguText));
+          if (teVoice) {
+            utter.voice = teVoice;
+            utter.lang = 'te-IN';
+          } else {
+            utter.lang = 'en-IN';
+          }
+          utter.rate = 0.9;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {
+        // Ignore speech synthesis errors
+      }
+    }
+
+    // ==================== HELPERS & NAVIGATION ====================
+    function getAllLessonNodes() {
+      const list = [];
+      ROADMAP_UNITS.forEach(u => {
+        u.nodes.forEach(n => {
+          if (n.kind === 'lesson') list.push(n);
+        });
+      });
+      return list;
+    }
+
+    function getCefrDetails(score) {
+      if (score <= 30) return { label: 'A1 • Explorer', next: 'Next milestone at Score 30: Finish Unit 1 polite essentials' };
+      if (score <= 70) return { label: 'A2 • Conversationalist', next: 'Next milestone at Score 70: Master food & travel conversations' };
+      if (score < 120) return { label: 'B1 • Confident Speaker', next: 'Final milestone at Score 120: Complete the full Telugu course!' };
+      return { label: 'B2 • Course Graduate 🏆', next: 'Congratulations! You reached Score 120 / 120!' };
+    }
+
+    function updateTopBar() {
+      document.getElementById('streakCount').textContent = state.streak;
+      document.getElementById('gemCount').textContent = state.gems;
+      document.getElementById('heartCount').textContent = state.hearts;
+      document.getElementById('fluencyScoreBadge').textContent = state.fluencyScore;
+
+      const scoreCircle = document.getElementById('scoreCircle');
+      if (scoreCircle) scoreCircle.textContent = state.fluencyScore;
+
+      const pct = Math.min(100, Math.max(4, Math.round((state.fluencyScore / 120) * 100)));
+      const bar = document.getElementById('scoreProgressBar');
+      if (bar) bar.style.width = `${pct}%`;
+
+      const cefr = getCefrDetails(state.fluencyScore);
+      const cefrTag = document.getElementById('cefrTag');
+      const milestoneDesc = document.getElementById('scoreMilestoneDesc');
+      if (cefrTag) cefrTag.textContent = cefr.label;
+      if (milestoneDesc) milestoneDesc.textContent = cefr.next;
+
+      const boostBanner = document.getElementById('xpBoostBanner');
+      if (boostBanner) {
+        boostBanner.classList.toggle('hidden', !state.xpBoostActive);
+      }
+
+      const sidebarXp = document.getElementById('sidebarXpText');
+      if (sidebarXp) sidebarXp.textContent = state.xp;
+
+      const mistakePill = document.getElementById('mistakePill');
+      const mistakeCountBadge = document.getElementById('mistakeCountBadge');
+      if (mistakePill) {
+        if (state.missedQuestions.length > 0) {
+          mistakePill.textContent = state.missedQuestions.length;
+          mistakePill.classList.remove('hidden');
+        } else {
+          mistakePill.classList.add('hidden');
+        }
+      }
+      if (mistakeCountBadge) {
+        mistakeCountBadge.textContent = `${state.missedQuestions.length} Saved`;
+      }
+
+      renderDailyQuests();
+    }
+
+    function toggleTransliteration() {
+      state.showTranslit = !state.showTranslit;
+      document.getElementById('translitLabel').textContent = state.showTranslit ? 'ON' : 'OFF';
+      document.getElementById('translitDot').className = state.showTranslit
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-slate-400';
+      if (state.activeLesson) {
+        renderCurrentQuestion();
+      }
+    }
+
+    function switchView(viewName) {
+      const views = ['path', 'script', 'practice', 'leagues', 'shop', 'culture', 'lesson', 'complete'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      const mainTabs = document.getElementById('mainTabs');
+      if (viewName === 'lesson' || viewName === 'complete') {
+        mainTabs.classList.add('hidden');
+      } else {
+        mainTabs.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap';
+      });
+      const activeTab = document.getElementById(`tab-${viewName}`);
+      if (activeTab) {
+        activeTab.className = 'tab-btn px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm bg-sky-100 text-sky-700 border border-sky-200 whitespace-nowrap';
+      }
+
+      if (viewName === 'path') renderPath();
+      if (viewName === 'ai' && document.getElementById('aiChatMessages').children.length === 0) resetTutorChat();
+      if (viewName === 'script') renderScriptLab();
+      if (viewName === 'leagues') renderLeagues();
+      if (viewName === 'shop') renderShop();
+      updateTopBar();
+    }
+
+    // ==================== GEMINI AI ENGINE (UNLIMITED KNOWLEDGE) ====================
+    const GEMINI_API_KEY = "";
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+
+    async function callGeminiWithRetry(payload, maxRetries = 3) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    function quickGenerateTopic(topic) {
+      const input = document.getElementById('roadmapAiTopicInput');
+      if (input) input.value = topic;
+      generateAiLessonFromInput('roadmapAiTopicInput', 'roadmapAiGenBtn', true);
+    }
+
+    async function generateAiLessonFromInput(inputId, btnId, autoStart = true) {
+      const inputEl = document.getElementById(inputId);
+      const btnEl = document.getElementById(btnId);
+      const topic = (inputEl?.value || '').trim() || 'Everyday Hyderabad Conversations';
+      const level = document.getElementById('studioLevelSelect')?.value || 'Conversational (A2)';
+
+      const originalBtnText = btnEl.innerHTML;
+      btnEl.disabled = true;
+      btnEl.innerHTML = '⏳ Generating...';
+
+      const prompt = `Create an interactive Telugu language lesson about "${topic}" for a ${level} learner.
+Return a JSON object with:
+- "unitTitle": short catchy title (max 32 chars)
+- "lessonTitle": lesson node title (max 26 chars)
+- "guidebookSummary": short HTML snippet (<p> and <div>) with 3 key Telugu phrases (Telugu script + phonetic transliteration + English meaning)
+- "questions": an array of 3 interactive questions mixing "choice" and "build" types:
+  1) A "choice" question with:
+     - "type": "choice"
+     - "prompt": English question asking what a Telugu phrase means or how to say something
+     - "audioText": Telugu script of the target phrase
+     - "phoneticSpeak": English phonetic spelling
+     - "correctId": "a" (or "b", "c", "d")
+     - "hint": short grammar/respect tip
+     - "explanation": clear explanation of why the answer is right
+     - "options": array of 4 objects { "id": "a"|"b"|"c"|"d", "telugu": "Telugu script", "main": "Phonetic transliteration", "sub": "English meaning" }
+  2) A "build" question with:
+     - "type": "build"
+     - "prompt": "Build the sentence in Telugu:"
+     - "englishSentence": natural English sentence to translate
+     - "audioText": full Telugu script sentence
+     - "phoneticSpeak": full phonetic sentence
+     - "correctSequence": ["w1", "w2", "w3"]
+     - "hint": Subject-Object-Verb order hint
+     - "explanation": grammar breakdown
+     - "wordBank": array of 4 objects { "id": "w1"|"w2"|"w3"|"w4", "telugu": "Telugu word", "translit": "phonetic word" } where w1, w2, w3 form the exact correct sentence and w4 is a distractor.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              unitTitle: { type: "STRING" },
+              lessonTitle: { type: "STRING" },
+              guidebookSummary: { type: "STRING" },
+              questions: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    type: { type: "STRING" },
+                    prompt: { type: "STRING" },
+                    englishSentence: { type: "STRING" },
+                    audioText: { type: "STRING" },
+                    phoneticSpeak: { type: "STRING" },
+                    correctId: { type: "STRING" },
+                    correctSequence: { type: "ARRAY", items: { type: "STRING" } },
+                    hint: { type: "STRING" },
+                    explanation: { type: "STRING" },
+                    options: {
+                      type: "ARRAY",
+                      items: {
+                        type: "OBJECT",
+                        properties: {
+                          id: { type: "STRING" },
+                          telugu: { type: "STRING" },
+                          main: { type: "STRING" },
+                          sub: { type: "STRING" }
+                        },
+                        required: ["id", "telugu", "main", "sub"]
+                      }
+                    },
+                    wordBank: {
+                      type: "ARRAY",
+                      items: {
+                        type: "OBJECT",
+                        properties: {
+                          id: { type: "STRING" },
+                          telugu: { type: "STRING" },
+                          translit: { type: "STRING" }
+                        },
+                        required: ["id", "telugu", "translit"]
+                      }
+                    }
+                  },
+                  required: ["type", "prompt", "audioText", "phoneticSpeak", "hint", "explanation"]
+                }
+              }
+            },
+            required: ["unitTitle", "lessonTitle", "guidebookSummary", "questions"]
+          }
+        }
+      };
+
+      try {
+        const result = await callGeminiWithRetry(payload);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Empty AI response');
+        const generated = JSON.parse(rawText);
+
+        const newUnitNum = ROADMAP_UNITS.length + 1;
+        const newLessonId = `ai_l_${Date.now()}`;
+        const nextScore = Math.min(120, Math.max(state.fluencyScore + 8, newUnitNum * 25));
+
+        const newUnit = {
+          unitId: `ai_u_${Date.now()}`,
+          unitNumber: newUnitNum,
+          title: generated.unitTitle || topic,
+          subtitle: `AI Custom Unit • Score up to ${nextScore}`,
+          bannerColor: 'from-violet-600 to-indigo-600',
+          shadowColor: '#4338ca',
+          guidebook: generated.guidebookSummary || `<p class="text-xs">Custom AI lesson on <strong>${topic}</strong>.</p>`,
+          nodes: [
+            {
+              kind: 'lesson',
+              id: newLessonId,
+              title: generated.lessonTitle || topic,
+              icon: '✨',
+              offset: 0,
+              scorePointer: nextScore,
+              xpReward: 35,
+              questions: generated.questions
+            },
+            {
+              kind: 'chest',
+              id: `ai_chest_${Date.now()}`,
+              gems: 60,
+              offset: 36,
+              scorePointer: Math.min(120, nextScore + 3)
+            }
+          ]
+        };
+
+        ROADMAP_UNITS.push(newUnit);
+        if (inputEl) inputEl.value = '';
+        renderPath();
+
+        if (autoStart) {
+          startLesson(newLessonId);
+        }
+      } catch (err) {
+        // Fallback smart procedural lesson if offline or quota limited
+        const fallbackId = `ai_fb_${Date.now()}`;
+        const fallbackLesson = {
+          kind: 'lesson',
+          id: fallbackId,
+          title: topic.slice(0, 24),
+          icon: '✨',
+          offset: 0,
+          scorePointer: Math.min(120, state.fluencyScore + 6),
+          xpReward: 30,
+          questions: [
+            {
+              type: 'choice',
+              prompt: `Polite starter phrase for "${topic}": How do you say "Please help me"?`,
+              audioText: 'దయచేసి నాకు సహాయం చేయండి',
+              phoneticSpeak: 'Dayachesi naaku sahaayam cheyandi',
+              correctId: 'a',
+              hint: '"Dayachēsi" means please, and "-andi" makes it respectful.',
+              explanation: '"Dayachēsi nāku sahāyam chēyandi" is polite in every real-world situation.',
+              options: [
+                { id: 'a', telugu: 'దయచేసి సహాయం చేయండి', main: 'Dayachēsi sahāyam chēyandi', sub: 'Please help me' },
+                { id: 'b', telugu: 'నాకు తెలియదు', main: 'Nāku teliyadu', sub: 'I do not know' },
+                { id: 'c', telugu: 'తర్వాత కలుద్దాం', main: 'Tarvāta kaluddām', sub: 'See you later' },
+                { id: 'd', telugu: 'చాలా సంతోషం', main: 'Chālā santōsham', sub: 'Very happy' }
+              ]
+            }
+          ]
+        };
+        ROADMAP_UNITS[ROADMAP_UNITS.length - 1].nodes.push(fallbackLesson);
+        renderPath();
+        if (autoStart) startLesson(fallbackId);
+      } finally {
+        btnEl.disabled = false;
+        btnEl.innerHTML = originalBtnText;
+      }
+    }
+
+    async function analyzePhraseWithAi() {
+      const input = document.getElementById('xrayInput').value.trim();
+      const resultBox = document.getElementById('xrayResult');
+      const btn = document.getElementById('xrayBtn');
+      if (!input) return;
+
+      btn.disabled = true;
+      btn.textContent = '🔬 Analyzing Telugu Grammar...';
+      resultBox.classList.remove('hidden');
+      resultBox.innerHTML = `<div class="text-slate-500 font-semibold animate-pulse">Breaking down script, pronunciation, and word order...</div>`;
+
+      const payload = {
+        contents: [{
+          parts: [{
+            text: `Translate and break down this sentence for a Telugu learner: "${input}".
+Return JSON with:
+- "teluguScript": natural polite Telugu script
+- "phonetic": clear English transliteration with vowel length markers
+- "casualVersion": casual version in Telugu script + phonetic
+- "wordByWord": array of { "telugu": "...", "phonetic": "...", "meaning": "..." }
+- "grammarNote": 1-2 sentence explanation of word order or polite suffixes`
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              teluguScript: { type: "STRING" },
+              phonetic: { type: "STRING" },
+              casualVersion: { type: "STRING" },
+              grammarNote: { type: "STRING" },
+              wordByWord: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    telugu: { type: "STRING" },
+                    phonetic: { type: "STRING" },
+                    meaning: { type: "STRING" }
+                  },
+                  required: ["telugu", "phonetic", "meaning"]
+                }
+              }
+            },
+            required: ["teluguScript", "phonetic", "casualVersion", "grammarNote", "wordByWord"]
+          }
+        }
+      };
+
+      try {
+        const res = await callGeminiWithRetry(payload);
+        const data = JSON.parse(res.candidates[0].content.parts[0].text);
+        resultBox.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-lg font-black telugu-font text-slate-900">${data.teluguScript}</div>
+              <div class="text-xs font-extrabold text-sky-700">${data.phonetic}</div>
+            </div>
+            <button onclick="speakTelugu('${data.teluguScript.replace(/'/g, "\\'")}', '${data.phonetic.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-sky-500 text-white font-black text-[11px]">
+              🔊 Listen
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${data.wordByWord.map(w => `
+              <div class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-center">
+                <div class="font-bold telugu-font text-slate-800">${w.telugu}</div>
+                <div class="text-[10px] font-extrabold text-sky-600">${w.phonetic}</div>
+                <div class="text-[10px] text-slate-500">${w.meaning}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="text-[11px] text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+            <strong>💡 Grammar & Respect Tip:</strong> ${data.grammarNote}<br/>
+            <span class="text-slate-500">Casual form: ${data.casualVersion}</span>
+          </div>
+        `;
+      } catch (e) {
+        resultBox.innerHTML = `<div class="text-rose-600 font-bold">Could not reach AI right now. Check your connection and try again!</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 Translate & Break Down';
+      }
+    }
+
+    let tutorHistory = [];
+
+    function resetTutorChat() {
+      const mode = document.getElementById('tutorModeSelect')?.value || 'tutor';
+      const box = document.getElementById('aiChatMessages');
+      tutorHistory = [];
+
+      const intros = {
+        tutor: {
+          telugu: 'నమస్కారం! నేను మీ తెలుగు గురువుని.',
+          phonetic: 'Namaskāram! Nēnu mee Telugu guruvuni.',
+          english: 'Hello! I am your AI Telugu Guru. Ask me anything—grammar, vocabulary, movie quotes, or practice chatting!'
+        },
+        cafe: {
+          telugu: 'రండి అండి! ఏం కావాలి? ఇడ్లీ, దోశ, లేదా ఇరానీ చాయ్?',
+          phonetic: 'Randi andi! Ēm kāvāli? Idli, dōsa, lēdā Irani chai?',
+          english: 'Welcome to our Hyderabad Tiffin Center! What would you like—Idli, Dosa, or Irani Chai?'
+        },
+        auto: {
+          telugu: 'నమస్తే సార్/మేడమ్! ఎక్కడికి వెళ్లాలి?',
+          phonetic: 'Namastē sir/madam! Ekkadiki vellāli?',
+          english: 'Hello! Where would you like to go today? (Try replying in Telugu or Tanglish!)'
+        },
+        friend: {
+          telugu: 'ఏరా / ఏమే! ఎలా ఉన్నావు? ఈరోజు ప్లాన్స్ ఏంటి?',
+          phonetic: 'Ērā / Ēmē! Elā unnāvu? Eerōju plans ēnti?',
+          english: 'Hey friend! How are you doing? What are your plans today?'
+        }
+      };
+
+      const intro = intros[mode] || intros.tutor;
+      box.innerHTML = renderAiBubble(intro.telugu, intro.phonetic, intro.english, '');
+    }
+
+    function renderAiBubble(telugu, phonetic, english, tip) {
+      const safeTelugu = (telugu || '').replace(/'/g, "\\'");
+      const safePhonetic = (phonetic || '').replace(/'/g, "\\'");
+      return `
+        <div class="flex items-start gap-2.5 animate-pop">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shrink-0 mt-1">తె</div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-xs p-3.5 max-w-[85%] shadow-2xs space-y-1.5">
+            ${telugu ? `
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-bold telugu-font text-base text-slate-900">${telugu}</div>
+                <button onclick="speakTelugu('${safeTelugu}', '${safePhonetic}')" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-black shrink-0">🔊</button>
+              </div>
+            ` : ''}
+            ${phonetic ? `<div class="text-xs font-extrabold text-sky-700">${phonetic}</div>` : ''}
+            <div class="text-xs text-slate-600 leading-relaxed">${english}</div>
+            ${tip ? `<div class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5 mt-1">✨ ${tip}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function sendQuickTutorPrompt(text) {
+      const input = document.getElementById('aiChatInput');
+      input.value = text;
+      sendTutorMessage();
+    }
+
+    async function sendTutorMessage() {
+      const input = document.getElementById('aiChatInput');
+      const sendBtn = document.getElementById('aiChatSendBtn');
+      const box = document.getElementById('aiChatMessages');
+      const mode = document.getElementById('tutorModeSelect')?.value || 'tutor';
+      const userText = input.value.trim();
+      if (!userText) return;
+
+      input.value = '';
+      box.innerHTML += `
+        <div class="flex justify-end animate-pop">
+          <div class="bg-sky-600 text-white rounded-2xl rounded-tr-xs px-4 py-2.5 max-w-[80%] text-xs sm:text-sm font-semibold shadow-2xs">
+            ${userText.replace(/</g, '&lt;')}
+          </div>
+        </div>
+      `;
+      box.scrollTop = box.scrollHeight;
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+
+      const systemPrompt = `You are Telugu Guru AI inside the NamasteTelugu app. Current mode: "${mode}".
+Always help the user learn authentic, natural Telugu with unlimited knowledge.
+If the user writes in Telugu or Tanglish, gently praise or refine their phrasing in "coachingTip" and continue the conversation naturally.
+Return structured JSON with:
+- "teluguReply": natural Telugu script response
+- "phoneticReply": clear English transliteration
+- "englishMeaning": English translation + helpful answer to their question
+- "coachingTip": optional quick grammar/cultural tip or correction (empty string if none needed)`;
+
+      tutorHistory.push({ role: 'user', parts: [{ text: userText }] });
+
+      const payload = {
+        contents: tutorHistory,
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              teluguReply: { type: "STRING" },
+              phoneticReply: { type: "STRING" },
+              englishMeaning: { type: "STRING" },
+              coachingTip: { type: "STRING" }
+            },
+            required: ["teluguReply", "phoneticReply", "englishMeaning", "coachingTip"]
+          }
+        }
+      };
+
+      try {
+        const res = await callGeminiWithRetry(payload);
+        const raw = res.candidates[0].content.parts[0].text;
+        const parsed = JSON.parse(raw);
+        tutorHistory.push({ role: 'model', parts: [{ text: raw }] });
+        box.innerHTML += renderAiBubble(parsed.teluguReply, parsed.phoneticReply, parsed.englishMeaning, parsed.coachingTip);
+        state.xp += 5;
+        state.dailyXp += 5;
+        updateTopBar();
+      } catch (e) {
+        box.innerHTML += renderAiBubble('క్షమించండి!', 'Kshaminchandi!', 'I had a brief connection hiccup—please send your message again!', '');
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Send';
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    // ==================== ROADMAP RENDERER ====================
+    function renderPath() {
+      const container = document.getElementById('lessonPathContainer');
+      const allLessons = getAllLessonNodes();
+      const firstIncomplete = allLessons.find(l => !state.completedLessons.includes(l.id));
+      const activeLessonId = firstIncomplete ? firstIncomplete.id : null;
+
+      container.innerHTML = ROADMAP_UNITS.map(unit => {
+        const nodesHtml = unit.nodes.map(node => {
+          const offsetStyle = `transform: translateX(${node.offset || 0}px);`;
+
+          if (node.kind === 'chest') {
+            const opened = state.openedChests.includes(node.id);
+            return `
+              <div class="relative flex items-center justify-center py-2" style="${offsetStyle}">
+                <button
+                  onclick="openGemChest('${node.id}', ${node.gems})"
+                  class="w-16 h-16 rounded-2xl border-2 flex flex-col items-center justify-center transition node-circle ${
+                    opened
+                      ? 'bg-slate-100 border-slate-300 text-slate-400 cursor-default'
+                      : 'bg-gradient-to-br from-amber-300 to-amber-500 border-amber-600 text-white shadow-lg hover:scale-105'
+                  }"
+                  style="--node-shadow: #b45309; box-shadow: 0 5px 0 0 ${opened ? '#cbd5e1' : '#b45309'};"
+                  title="${opened ? 'Chest Opened' : 'Tap to collect +' + node.gems + ' Gems!'}"
+                >
+                  <span class="text-2xl">${opened ? '📭' : '🎁'}</span>
+                  <span class="text-[10px] font-black leading-none mt-0.5">${opened ? 'OPENED' : '+' + node.gems + ' 💎'}</span>
+                </button>
+                <span class="ml-3 px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-black">
+                  Score ${node.scorePointer}
+                </span>
+              </div>
+            `;
+          }
+
+          const isDone = state.completedLessons.includes(node.id);
+          const isCurrent = node.id === activeLessonId;
+          let circleClass = 'bg-emerald-500 border-emerald-700 text-white';
+          let shadowHex = '#15803d';
+
+          if (isDone) {
+            circleClass = 'bg-amber-400 border-amber-600 text-amber-950';
+            shadowHex = '#b45309';
+          } else if (isCurrent) {
+            circleClass = 'bg-emerald-500 border-emerald-700 text-white ring-4 ring-emerald-200';
+            shadowHex = '#15803d';
+          } else {
+            circleClass = 'bg-sky-500 border-sky-700 text-white';
+            shadowHex = '#0369a1';
+          }
+
+          return `
+            <div class="relative flex flex-col items-center py-2" style="${offsetStyle}">
+              ${isCurrent ? `
+                <div class="mb-2 px-3 py-1 rounded-xl bg-white border-2 border-emerald-500 text-emerald-700 font-black text-xs uppercase tracking-wider shadow-sm animate-float">
+                  START
+                </div>
+              ` : ''}
+
+              <div class="flex items-center gap-3">
+                <button
+                  onclick="startLesson('${node.id}')"
+                  class="w-20 h-20 rounded-full border-2 flex flex-col items-center justify-center node-circle ${circleClass}"
+                  style="--node-shadow: ${shadowHex}; box-shadow: 0 6px 0 0 ${shadowHex};"
+                >
+                  <span class="text-3xl">${isDone ? '⭐' : node.icon}</span>
+                </button>
+
+                <div class="text-left">
+                  <div class="inline-block px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-black text-indigo-700">
+                    🎯 Score ${node.scorePointer}/120
+                  </div>
+                  <div class="font-black text-slate-800 text-sm mt-0.5">${node.title}</div>
+                  <div class="text-[11px] font-bold text-slate-400">+${node.xpReward} XP</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-5">
+            <!-- Unit Banner -->
+            <div class="rounded-3xl bg-gradient-to-r ${unit.bannerColor} p-5 text-white shadow-md flex items-center justify-between gap-4" style="box-shadow: 0 5px 0 0 ${unit.shadowColor};">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-white/80">Unit ${unit.unitNumber} • ${unit.subtitle}</div>
+                <h3 class="text-xl font-black mt-0.5">${unit.title}</h3>
+              </div>
+              <button
+                onclick="openUnitGuidebook('${unit.unitId}')"
+                class="px-3.5 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-extrabold text-xs uppercase tracking-wider shrink-0 transition"
+              >
+                📖 Guidebook
+              </button>
+            </div>
+
+            <!-- Winding Nodes -->
+            <div class="flex flex-col items-center space-y-3 py-2">
+              ${nodesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGemChest(chestId, gemAmount) {
+      if (state.openedChests.includes(chestId)) {
+        showCustomInfoModal('📭', 'Chest Already Opened', 'You already collected the gems from this milestone chest!');
+        return;
+      }
+      state.openedChests.push(chestId);
+      state.gems += gemAmount;
+      playSoundEffect('complete');
+      updateTopBar();
+      renderPath();
+      showCustomInfoModal('💎', `+${gemAmount} Gems Collected!`, `Awesome milestone reward! Spend your gems in the <strong>Gem Shop</strong> for 2X XP boosts, heart refills, or streak freezes.`);
+    }
+
+    function openUnitGuidebook(unitId) {
+      const unit = ROADMAP_UNITS.find(u => u.unitId === unitId);
+      if (!unit) return;
+      showCustomInfoModal('📖', `Unit ${unit.unitNumber} Guidebook`, unit.guidebook);
+    }
+
+    function openScoreModal() {
+      const html = `
+        <div class="text-left space-y-3">
+          <p class="text-xs text-slate-600">Your <strong>Telugu Fluency Score (1–120)</strong> measures real-world conversational readiness across CEFR milestones:</p>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-xl border ${state.fluencyScore >= 1 ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-slate-200'}">
+              <strong>1 – 30 (A1 Explorer):</strong> Greet respectfully, introduce yourself, use "-andi" honorifics.
+            </div>
+            <div class="p-2.5 rounded-xl border ${state.fluencyScore >= 31 ? 'bg-sky-50 border-sky-300' : 'bg-slate-50 border-slate-200'}">
+              <strong>31 – 70 (A2 Conversationalist):</strong> Order chai & tiffins, bargain at markets, direct auto-rickshaws.
+            </div>
+            <div class="p-2.5 rounded-xl border ${state.fluencyScore >= 71 ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200'}">
+              <strong>71 – 120 (B1/B2 Course Completion):</strong> Hold full everyday conversations in Telugu with confidence.
+            </div>
+          </div>
+        </div>
+      `;
+      showCustomInfoModal('🎯', `Your Score: ${state.fluencyScore} / 120`, html);
+    }
+
+    // ==================== SIDEBAR DAILY QUESTS, LEAGUES, SHOP & PRACTICE ====================
+    function renderDailyQuests() {
+      const container = document.getElementById('dailyQuestsList');
+      if (!container) return;
+
+      const quests = [
+        { title: 'Earn 50 XP today', current: Math.min(50, state.dailyXp), target: 50, reward: '+20 💎', icon: '⚡' },
+        { title: 'Complete 2 roadmap lessons', current: Math.min(2, state.lessonsCompletedToday), target: 2, reward: '+30 💎', icon: '🎯' },
+        { title: 'Open 1 Milestone Gem Chest', current: Math.min(1, state.openedChests.length), target: 1, reward: '+15 💎', icon: '🎁' }
+      ];
+
+      container.innerHTML = quests.map(q => {
+        const pct = Math.min(100, Math.round((q.current / q.target) * 100));
+        return `
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-700">${q.icon} ${q.title}</span>
+              <span class="text-sky-600 font-black">${q.reward}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <span class="text-[11px] font-extrabold text-slate-500">${q.current}/${q.target}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startPracticeSession(mode) {
+      let pool = [];
+      if (mode === 'mistakes') {
+        if (state.missedQuestions.length === 0) {
+          showCustomInfoModal('🌟', 'Zero Mistakes Saved!', 'You have no missed questions right now. Try the Mixed Vocabulary Refresher instead!');
+          return;
+        }
+        pool = [...state.missedQuestions];
+      } else {
+        getAllLessonNodes().forEach(l => pool.push(...l.questions));
+        pool = pool.slice(0, 4);
+      }
+
+      state.activeLesson = {
+        id: 'practice',
+        title: 'Practice Hub Session',
+        xpReward: mode === 'mistakes' ? 15 : 20,
+        questions: pool
+      };
+      state.isPracticeMode = true;
+      state.qIndex = 0;
+      state.combo = 0;
+      state.mistakesInLesson = 0;
+      resetQuestionState();
+      switchView('lesson');
+      renderCurrentQuestion();
+    }
+
+    function renderLeagues() {
+      const list = document.getElementById('leaderboardList');
+      const sorted = LEAGUE_PLAYERS.map(p =>
+        p.isUser ? { ...p, name: `${state.playerName} (You)`, xp: state.xp } : p
+      ).sort((a, b) => b.xp - a.xp);
+
+      list.innerHTML = sorted.map((p, idx) => `
+        <div class="flex items-center justify-between px-4 py-3.5 ${p.isUser ? 'bg-emerald-50/80 font-black' : 'bg-white'}">
+          <div class="flex items-center gap-3">
+            <span class="w-6 text-center font-black text-sm ${idx < 3 ? 'text-amber-500' : 'text-slate-400'}">${idx + 1}</span>
+            <span class="text-2xl">${p.avatar}</span>
+            <span class="text-sm ${p.isUser ? 'text-emerald-800' : 'text-slate-700 font-bold'}">${p.name}</span>
+          </div>
+          <span class="text-xs font-black text-amber-600">${p.xp} XP</span>
+        </div>
+      `).join('');
+    }
+
+    function renderShop() {
+      document.getElementById('shopGemCount').textContent = state.gems;
+      document.getElementById('freezeCountLabel').textContent = state.streakFreezes;
+    }
+
+    function buyShopItem(item, cost) {
+      if (state.gems < cost) {
+        showCustomInfoModal('💎', 'Not Enough Gems', `You need ${cost} gems for this item. Open Gem Chests on the roadmap or finish Daily Quests to earn more!`);
+        return;
+      }
+      if (item === 'hearts' && state.hearts >= 5) {
+        showCustomInfoModal('❤️', 'Hearts Already Full', 'You already have all 5 hearts!');
+        return;
+      }
+
+      state.gems -= cost;
+      if (item === 'hearts') state.hearts = 5;
+      if (item === 'xpBoost') state.xpBoostActive = true;
+      if (item === 'freeze') state.streakFreezes += 1;
+
+      playSoundEffect('correct');
+      updateTopBar();
+      renderShop();
+      showCustomInfoModal('✅', 'Item Equipped!', 'Your power-up is active and ready for your next Telugu lesson.');
+    }
+
+    // ==================== SCRIPT LAB ====================
+    function filterScript(tab) {
+      state.scriptTab = tab;
+      document.getElementById('btn-vowels').className = tab === 'vowels'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm'
+        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      document.getElementById('btn-consonants').className = tab === 'consonants'
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-white shadow-sm'
+        : 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      renderScriptLab();
+    }
+
+    function renderScriptLab() {
+      const grid = document.getElementById('scriptGrid');
+      const items = SCRIPT_DATA[state.scriptTab] || [];
+      grid.innerHTML = items.map(item => `
+        <button
+          onclick="speakTelugu('${item.char}', '${item.translit}')"
+          class="p-3.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 flex flex-col items-center text-center transition btn-3d btn-card group"
+        >
+          <span class="text-3xl sm:text-4xl font-bold telugu-font text-slate-800 group-hover:text-amber-600">${item.char}</span>
+          <span class="text-sm font-black text-sky-600 mt-1">${item.translit}</span>
+          <span class="text-[11px] text-slate-500 mt-1 leading-tight">${item.example}</span>
+        </button>
+      `).join('');
+    }
+
+    // ==================== LESSON ENGINE ====================
+    function startLesson(lessonId) {
+      if (state.hearts <= 0) {
+        showOutOfHeartsModal(false);
+        return;
+      }
+      const lesson = getAllLessonNodes().find(l => l.id === lessonId);
+      if (!lesson) return;
+
+      state.activeLesson = lesson;
+      state.isPracticeMode = false;
+      state.qIndex = 0;
+      state.combo = 0;
+      state.mistakesInLesson = 0;
+      resetQuestionState();
+      switchView('lesson');
+      renderCurrentQuestion();
+    }
+
+    function exitLesson() {
+      state.activeLesson = null;
+      switchView('path');
+    }
+
+    function resetQuestionState() {
+      state.selectedOptionId = null;
+      state.builtWordIds = [];
+      state.matchedPairIds = [];
+      state.selectedMatchLeft = null;
+      state.selectedMatchRight = null;
+      state.questionChecked = false;
+      state.lastCheckCorrect = false;
+    }
+
+    function renderCurrentQuestion() {
+      const lesson = state.activeLesson;
+      const q = lesson.questions[state.qIndex];
+      const progressPct = Math.round((state.qIndex / lesson.questions.length) * 100);
+      document.getElementById('lessonProgressBar').style.width = `${Math.max(12, progressPct)}%`;
+
+      const comboBadge = document.getElementById('comboBadge');
+      if (state.combo >= 2) {
+        comboBadge.textContent = `🔥 ${state.combo}x COMBO`;
+        comboBadge.classList.remove('hidden');
+      } else {
+        comboBadge.classList.add('hidden');
+      }
+
+      const container = document.getElementById('questionContainer');
+
+      const speakerButton = (teluguText, phonetic) => `
+        <button
+          onclick="speakTelugu('${teluguText.replace(/'/g, "\\'")}', '${(phonetic || '').replace(/'/g, "\\'")}')"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm btn-3d btn-sky"
+          title="Listen to pronunciation"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <span>Listen</span>
+        </button>
+      `;
+
+      if (q.type === 'choice') {
+        container.innerHTML = `
+          <div class="space-y-5 animate-pop">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Select the right meaning</span>
+              ${speakerButton(q.audioText, q.phoneticSpeak)}
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">${q.prompt}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              ${q.options.map(opt => {
+                const isSelected = state.selectedOptionId === opt.id;
+                let borderStyle = 'border-slate-200 bg-white hover:bg-slate-50 btn-card';
+                if (state.questionChecked) {
+                  if (opt.id === q.correctId) {
+                    borderStyle = 'border-emerald-500 bg-emerald-50 text-emerald-900';
+                  } else if (isSelected) {
+                    borderStyle = 'border-rose-500 bg-rose-50 text-rose-900';
+                  }
+                } else if (isSelected) {
+                  borderStyle = 'border-sky-500 bg-sky-50 text-sky-900 btn-card-selected';
+                }
+
+                return `
+                  <button
+                    onclick="selectChoice('${opt.id}', '${opt.telugu}', '${opt.main}')"
+                    ${state.questionChecked ? 'disabled' : ''}
+                    class="p-4 rounded-2xl border-2 text-left transition btn-3d ${borderStyle}"
+                  >
+                    <div class="text-xl font-bold telugu-font text-slate-900">${opt.telugu}</div>
+                    ${state.showTranslit ? `<div class="text-sm font-extrabold text-sky-700 mt-0.5">${opt.main}</div>` : ''}
+                    <div class="text-xs text-slate-500 mt-1">${opt.sub}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (q.type === 'build') {
+        const chosenWords = state.builtWordIds.map(id => q.wordBank.find(w => w.id === id));
+        container.innerHTML = `
+          <div class="space-y-5 animate-pop">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-purple-600">Construct the Telugu sentence</span>
+              ${speakerButton(q.audioText, q.phoneticSpeak)}
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-slate-500">${q.prompt}</h2>
+              <div class="text-2xl font-black text-slate-800 mt-1">"${q.englishSentence}"</div>
+            </div>
+
+            <div class="min-h-[76px] p-3 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 flex flex-wrap gap-2 items-center">
+              ${chosenWords.length === 0
+                ? `<span class="text-xs font-semibold text-slate-400 px-2">Tap words below in Telugu word order...</span>`
+                : chosenWords.map(w => `
+                    <button
+                      onclick="toggleWordToken('${w.id}')"
+                      ${state.questionChecked ? 'disabled' : ''}
+                      class="px-3.5 py-2 rounded-xl bg-white border-2 border-sky-400 text-slate-800 font-bold shadow-xs hover:bg-rose-50 transition"
+                    >
+                      <div class="text-base telugu-font leading-tight">${w.telugu}</div>
+                      ${state.showTranslit ? `<div class="text-[11px] text-sky-700 font-extrabold">${w.translit}</div>` : ''}
+                    </button>
+                  `).join('')
+              }
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-2 justify-center">
+              ${q.wordBank.map(w => {
+                const used = state.builtWordIds.includes(w.id);
+                return `
+                  <button
+                    onclick="toggleWordToken('${w.id}')"
+                    ${used || state.questionChecked ? 'disabled' : ''}
+                    class="px-4 py-2.5 rounded-2xl border-2 font-bold transition btn-3d ${
+                      used
+                        ? 'bg-slate-200 border-slate-200 text-transparent cursor-default shadow-none'
+                        : 'bg-white border-slate-200 hover:border-sky-400 text-slate-800 btn-card'
+                    }"
+                  >
+                    <div class="text-lg telugu-font leading-tight">${w.telugu}</div>
+                    ${state.showTranslit ? `<div class="text-xs font-extrabold ${used ? 'text-transparent' : 'text-slate-500'}">${w.translit}</div>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (q.type === 'match') {
+        const rightItems = [...q.pairs].reverse();
+        container.innerHTML = `
+          <div class="space-y-5 animate-pop">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Tap matching pairs</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">${q.prompt}</h2>
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 pt-2">
+              <div class="space-y-2.5">
+                ${q.pairs.map(p => {
+                  const matched = state.matchedPairIds.includes(p.id);
+                  const selected = state.selectedMatchLeft === p.id;
+                  return `
+                    <button
+                      onclick="selectMatch('left', '${p.id}', '${p.telugu}', '${p.translit}')"
+                      ${matched ? 'disabled' : ''}
+                      class="w-full p-3.5 rounded-2xl border-2 text-center transition btn-3d ${
+                        matched
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-600 opacity-60 cursor-default shadow-none'
+                          : selected
+                            ? 'bg-sky-50 border-sky-500 text-sky-900 btn-card-selected'
+                            : 'bg-white border-slate-200 hover:border-sky-300 text-slate-800 btn-card'
+                      }"
+                    >
+                      <div class="text-lg font-bold telugu-font">${p.telugu}</div>
+                      ${state.showTranslit ? `<div class="text-xs font-extrabold text-sky-700">${p.translit}</div>` : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="space-y-2.5">
+                ${rightItems.map(p => {
+                  const matched = state.matchedPairIds.includes(p.id);
+                  const selected = state.selectedMatchRight === p.id;
+                  return `
+                    <button
+                      onclick="selectMatch('right', '${p.id}')"
+                      ${matched ? 'disabled' : ''}
+                      class="w-full p-3.5 rounded-2xl border-2 text-center font-extrabold text-sm sm:text-base transition btn-3d flex items-center justify-center min-h-[66px] ${
+                        matched
+                          ? 'bg-emerald-50 border-emerald-300 text-emerald-600 opacity-60 cursor-default shadow-none'
+                          : selected
+                            ? 'bg-sky-50 border-sky-500 text-sky-900 btn-card-selected'
+                            : 'bg-white border-slate-200 hover:border-sky-300 text-slate-700 btn-card'
+                      }"
+                    >
+                      ${p.english}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      updateBottomDrawer();
+    }
+
+    // ==================== INTERACTION HANDLERS ====================
+    function selectChoice(id, telugu, phonetic) {
+      if (state.questionChecked) return;
+      state.selectedOptionId = id;
+      speakTelugu(telugu, phonetic);
+      renderCurrentQuestion();
+    }
+
+    function toggleWordToken(wordId) {
+      if (state.questionChecked) return;
+      const q = state.activeLesson.questions[state.qIndex];
+      const word = q.wordBank.find(w => w.id === wordId);
+      if (state.builtWordIds.includes(wordId)) {
+        state.builtWordIds = state.builtWordIds.filter(id => id !== wordId);
+        playSoundEffect('tap');
+      } else {
+        state.builtWordIds.push(wordId);
+        if (word) speakTelugu(word.telugu, word.translit);
+      }
+      renderCurrentQuestion();
+    }
+
+    function selectMatch(side, id, telugu, translit) {
+      if (state.matchedPairIds.includes(id)) return;
+      if (side === 'left') {
+        state.selectedMatchLeft = id;
+        if (telugu) speakTelugu(telugu, translit);
+      } else {
+        state.selectedMatchRight = id;
+        playSoundEffect('tap');
+      }
+
+      if (state.selectedMatchLeft && state.selectedMatchRight) {
+        if (state.selectedMatchLeft === state.selectedMatchRight) {
+          state.matchedPairIds.push(id);
+          state.selectedMatchLeft = null;
+          state.selectedMatchRight = null;
+          playSoundEffect('correct');
+
+          const q = state.activeLesson.questions[state.qIndex];
+          if (state.matchedPairIds.length === q.pairs.length) {
+            state.questionChecked = true;
+            state.lastCheckCorrect = true;
+            state.combo += 1;
+          }
+        } else {
+          playSoundEffect('wrong');
+          state.hearts = Math.max(0, state.hearts - 1);
+          state.combo = 0;
+          updateTopBar();
+          const container = document.getElementById('questionContainer');
+          container.classList.add('animate-shake');
+          setTimeout(() => container.classList.remove('animate-shake'), 400);
+          state.selectedMatchLeft = null;
+          state.selectedMatchRight = null;
+          if (state.hearts === 0) {
+            showOutOfHeartsModal(false);
+          }
+        }
+      }
+      renderCurrentQuestion();
+    }
+
+    function updateBottomDrawer() {
+      const q = state.activeLesson.questions[state.qIndex];
+      const drawer = document.getElementById('feedbackDrawer');
+      const content = document.getElementById('feedbackContent');
+      const btn = document.getElementById('primaryActionBtn');
+      const hintBtn = document.getElementById('hintBtn');
+
+      let readyToCheck = false;
+      if (q.type === 'choice' && state.selectedOptionId) readyToCheck = true;
+      if (q.type === 'build' && state.builtWordIds.length > 0) readyToCheck = true;
+      if (q.type === 'match' && state.questionChecked) readyToCheck = true;
+
+      if (!state.questionChecked) {
+        drawer.className = 'mt-5 rounded-3xl p-5 border-2 transition-all duration-200 bg-white border-slate-200';
+        content.innerHTML = `<p class="text-xs font-bold uppercase tracking-wider text-slate-400">Select or build your answer above</p>`;
+        hintBtn.classList.remove('hidden');
+        btn.textContent = 'Check';
+        if (readyToCheck) {
+          btn.disabled = false;
+          btn.className = 'flex-1 sm:min-w-[170px] px-6 py-3.5 rounded-2xl font-black text-base uppercase tracking-wider text-white bg-emerald-500 hover:bg-emerald-600 btn-3d btn-green cursor-pointer';
+        } else {
+          btn.disabled = true;
+          btn.className = 'flex-1 sm:min-w-[170px] px-6 py-3.5 rounded-2xl font-black text-base uppercase tracking-wider text-slate-400 bg-slate-200 cursor-not-allowed';
+        }
+      } else {
+        hintBtn.classList.add('hidden');
+        btn.disabled = false;
+        btn.textContent = state.qIndex + 1 < state.activeLesson.questions.length ? 'Continue' : 'Finish';
+        if (state.lastCheckCorrect) {
+          drawer.className = 'mt-5 rounded-3xl p-5 border-2 transition-all duration-200 bg-emerald-50 border-emerald-400 animate-pop';
+          content.innerHTML = `
+            <div class="flex items-center justify-center sm:justify-start gap-2 text-emerald-800 font-black text-lg">
+              <span>🎉 Chālā Bāgundi! (Correct!)</span>
+            </div>
+            <p class="text-xs sm:text-sm text-emerald-700 font-medium mt-1">${q.explanation}</p>
+          `;
+          btn.className = 'flex-1 sm:min-w-[170px] px-6 py-3.5 rounded-2xl font-black text-base uppercase tracking-wider text-white bg-emerald-500 hover:bg-emerald-600 btn-3d btn-green cursor-pointer';
+        } else {
+          drawer.className = 'mt-5 rounded-3xl p-5 border-2 transition-all duration-200 bg-rose-50 border-rose-400 animate-shake';
+          content.innerHTML = `
+            <div class="flex items-center justify-center sm:justify-start gap-2 text-rose-800 font-black text-lg">
+              <span>❌ Not quite!</span>
+            </div>
+            <p class="text-xs sm:text-sm text-rose-700 font-medium mt-1">${q.explanation}</p>
+          `;
+          btn.className = 'flex-1 sm:min-w-[170px] px-6 py-3.5 rounded-2xl font-black text-base uppercase tracking-wider text-white bg-rose-500 hover:bg-rose-600 btn-3d btn-rose cursor-pointer';
+        }
+      }
+    }
+
+    function handlePrimaryAction() {
+      const lesson = state.activeLesson;
+      const q = lesson.questions[state.qIndex];
+
+      if (!state.questionChecked) {
+        let isCorrect = false;
+        if (q.type === 'choice') {
+          isCorrect = state.selectedOptionId === q.correctId;
+        } else if (q.type === 'build') {
+          isCorrect = JSON.stringify(state.builtWordIds) === JSON.stringify(q.correctSequence);
+        }
+
+        state.questionChecked = true;
+        state.lastCheckCorrect = isCorrect;
+
+        if (isCorrect) {
+          state.combo += 1;
+          playSoundEffect('correct');
+          if (q.audioText) speakTelugu(q.audioText, q.phoneticSpeak);
+        } else {
+          state.combo = 0;
+          state.mistakesInLesson += 1;
+          if (!state.missedQuestions.some(mq => mq.prompt === q.prompt)) {
+            state.missedQuestions.push(q);
+          }
+          if (!state.isPracticeMode) {
+            state.hearts = Math.max(0, state.hearts - 1);
+          }
+          playSoundEffect('wrong');
+          updateTopBar();
+        }
+        renderCurrentQuestion();
+        if (state.hearts === 0 && !state.isPracticeMode) {
+          setTimeout(() => showOutOfHeartsModal(false), 500);
+        }
+      } else {
+        if (state.qIndex + 1 < lesson.questions.length) {
+          state.qIndex += 1;
+          resetQuestionState();
+          renderCurrentQuestion();
+        } else {
+          completeLesson();
+        }
+      }
+    }
+
+    function completeLesson() {
+      const lesson = state.activeLesson;
+      const bonusXp = state.combo >= 2 ? 5 : 0;
+      const multiplier = state.xpBoostActive ? 2 : 1;
+      const earned = (lesson.xpReward + bonusXp) * multiplier;
+      const gemsEarned = state.isPracticeMode ? 10 : 15;
+
+      state.xpBoostActive = false;
+      state.xp += earned;
+      state.dailyXp += earned;
+      state.gems += gemsEarned;
+
+      if (!state.isPracticeMode) {
+        state.lessonsCompletedToday += 1;
+        if (!state.completedLessons.includes(lesson.id)) {
+          state.completedLessons.push(lesson.id);
+        }
+        if (lesson.scorePointer) {
+          state.fluencyScore = Math.min(120, Math.max(state.fluencyScore, lesson.scorePointer));
+        }
+      } else {
+        state.fluencyScore = Math.min(120, state.fluencyScore + 2);
+      }
+
+      playSoundEffect('complete');
+      updateTopBar();
+
+      document.getElementById('earnedXpText').textContent = `+${earned}`;
+      document.getElementById('completeScoreText').textContent = `${state.fluencyScore} / 120`;
+      document.getElementById('completeGemsText').textContent = `+${gemsEarned} 💎`;
+
+      switchView('complete');
+    }
+
+    // ==================== MODALS ====================
+    function showCustomInfoModal(icon, title, htmlBody) {
+      document.getElementById('modalIcon').textContent = icon;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlBody;
+      document.getElementById('modalActions').innerHTML = `
+        <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-sm uppercase tracking-wider btn-3d btn-sky">
+          Awesome!
+        </button>
+      `;
+      document.getElementById('customModal').classList.remove('hidden');
+    }
+
+    function showGrammarHint() {
+      if (!state.activeLesson) return;
+      const q = state.activeLesson.questions[state.qIndex];
+      showCustomInfoModal('💡', 'Telugu Grammar Hint', q.hint || 'Pay attention to respectful endings like "-andi" and Subject–Object–Verb order!');
+    }
+
+    function showOutOfHeartsModal(isStatusCheck = false) {
+      document.getElementById('modalIcon').textContent = isStatusCheck ? '❤️' : '💔';
+      document.getElementById('modalTitle').textContent = isStatusCheck ? `You have ${state.hearts}/5 Hearts` : 'Out of Hearts!';
+      document.getElementById('modalBody').textContent = isStatusCheck
+        ? 'Hearts keep you sharp during roadmap lessons. Refill anytime for free or practice in the Practice Hub!'
+        : 'Refill your hearts to continue your Telugu roadmap lesson.';
+      document.getElementById('modalActions').innerHTML = `
+        <button onclick="refillHearts()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm uppercase tracking-wider btn-3d btn-green">
+          ❤️ Refill Full Hearts (5/5)
+        </button>
+        <button onclick="closeModal(); ${isStatusCheck ? '' : 'exitLesson();'}" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase tracking-wider">
+          ${isStatusCheck ? 'Close' : 'Back to Roadmap'}
+        </button>
+      `;
+      document.getElementById('customModal').classList.remove('hidden');
+    }
+
+    function refillHearts() {
+      state.hearts = 5;
+      playSoundEffect('correct');
+      updateTopBar();
+      closeModal();
+    }
+
+    function closeModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
+
+    // Initialize app on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTopBar();
+      renderPath();
+      renderScriptLab();
+    });
+  </script>
+</body>
+</html>
